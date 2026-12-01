@@ -1763,3 +1763,12 @@ Object.assign(window.LF_I18N_EN, {
   "说明本次调整，供订阅项目决定是否升级": "Describe this change so subscribing projects can decide whether to upgrade",
   "订阅版本对比": "Subscription version comparison",
 });
+Object.assign(window.LF_I18N_EN, {
+  "版本与更新": "Version and updates", "有新版本，查看更新": "New release available. View updates",
+  "新版本": "New release", "当前版本": "Installed version", "版本记录": "Release history",
+  "检查更新": "Check for updates", "立即升级": "Upgrade now", "查看更早版本": "Show older releases",
+  "无效的平台版本号": "Invalid platform version",
+  "无法读取升级任务，请检查 Docker 服务。": "Could not read the upgrade status. Check Docker.",
+  "升级条件已变化，请重新检查更新。": "The upgrade is no longer available. Check for updates again.",
+  "无法启动升级任务，请检查 Docker 服务后重试。": "Could not start the upgrade. Check Docker and retry."
+});

@@ -56,7 +56,9 @@ RUN case "${TARGETARCH:-amd64}" in \
  && /app/python/bin/python3 -c 'import json,urllib.request,ctypes'
 COPY --from=docker:27-cli /usr/local/bin/docker /usr/local/bin/docker
 COPY --from=docker:27-cli /usr/local/libexec/docker/cli-plugins/docker-buildx /usr/local/libexec/docker/cli-plugins/docker-buildx
+COPY --from=docker:27-cli /usr/local/libexec/docker/cli-plugins/docker-compose /usr/local/libexec/docker/cli-plugins/docker-compose
 WORKDIR /app
+COPY scripts/upgrade-platform.py /app/
 COPY --from=build /out/ /app/bin/
 COPY LICENSE THIRD_PARTY_NOTICES.md /app/
 COPY third_party/go/ /app/third_party/go/
@@ -66,8 +68,10 @@ ENV PATH="/app/bin:${PATH}"
 ARG LOOPFORGE_COMMIT=
 ARG LOOPFORGE_RELEASE_VERSION=
 ENV LOOPFORGE_RELEASE_VERSION=${LOOPFORGE_RELEASE_VERSION}
+ARG LOOPFORGE_BUILD_DATE=
+ENV LOOPFORGE_BUILD_DATE=${LOOPFORGE_BUILD_DATE}
 RUN --mount=type=bind,source=.,target=/ctx,ro \
-    sh /ctx/scripts/image-commit.sh /ctx /app/loopforge-commit
+    sh /ctx/scripts/image-commit.sh /ctx /app/loopforge-commit && date -u +%F > /app/loopforge-build-date
 # The Compose upgrade checks the target image for support for migration 041.
 LABEL io.loopforge.sandbox-catalog="inline"
 EXPOSE 8080

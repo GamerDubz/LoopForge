@@ -222,7 +222,8 @@ jobs:
       - name: Install the pinned release, or build this checkout when the release cannot run it
         run: |
           pinned=$(sed -n 's/^ *image: \${LOOPFORGE_IMAGE:-\(.*\)}$/\1/p' compose.yaml)
-          tag="v${pinned##*:}"
+          image_version="${pinned##*:}"
+          tag="v${image_version/_/+}"
           schema=(migrations scripts/install-schema-extensions.sh scripts/install-observability-schema.sh)
           if ! docker manifest inspect "$pinned" > /dev/null 2>&1; then
             echo "::notice::$pinned is not published yet; building this checkout"
