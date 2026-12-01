@@ -218,10 +218,16 @@ func (c *Catalog) Check(force bool) Snapshot {
 		} else if release.Tag != snapshot.History[0].Tag {
 			// GitHub confirmed the release, but its upgrade compatibility is
 			// unknown. Keep the notification and offer its manual instructions.
-			if release.Published.IsZero() {
-				return snapshot
+			// The tag's build date stands in for a missing published_at.
+			date := ""
+			if !release.Published.IsZero() {
+				date = release.Published.UTC().Format(time.DateOnly)
+			} else if build := semver.Build(release.Tag); build != "" {
+				if d, err := time.Parse("20060102", build[1:]); err == nil {
+					date = d.Format(time.DateOnly)
+				}
 			}
-			row := Release{Tag: release.Tag, Date: release.Published.UTC().Format(time.DateOnly),
+			row := Release{Tag: release.Tag, Date: date,
 				Notes: "请查看此版本的完整发布说明。", NotesEn: "See the full release notes for this version."}
 			snapshot.History = append([]Release{row}, snapshot.History...)
 		}

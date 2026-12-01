@@ -95,6 +95,26 @@ func TestStableChannelAndUpgradeEligibility(t *testing.T) {
 	}
 }
 
+func TestConfirmedReleaseWithoutPublishedDateStillNotifies(t *testing.T) {
+	const next = "v0.11.0+20261202"
+	c := NewCatalog()
+	c.snapshot.History = []Release{{Tag: "v0.4.3", Date: "2026-11-26"}}
+	c.client.Transport = roundTrip(func(r *http.Request) (*http.Response, error) {
+		if r.URL.String() != releaseAPI {
+			return nil, errors.New("raw.githubusercontent.com unreachable")
+		}
+		return &http.Response{StatusCode: 200, Body: io.NopCloser(strings.NewReader(`{"tag_name":"` + next + `"}`))}, nil
+	})
+	s := c.Check(true)
+	target, ok := s.Update("v0.4.3")
+	if s.CheckFailed || s.Latest != next || !s.NotesUnavailable || !ok || target.Tag != next {
+		t.Fatalf("lost a GitHub-confirmed release: %+v", s)
+	}
+	if target.Date != "2026-12-02" || target.CanUpgradeFrom("v0.4.3") {
+		t.Fatalf("fallback row must date the release from its tag and offer only a manual upgrade: %+v", target)
+	}
+}
+
 func TestBuildVersionAndDates(t *testing.T) {
 	history := NewCatalog().Cached().History
 	for _, tc := range []struct{ tag, date, display string }{

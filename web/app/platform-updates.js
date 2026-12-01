@@ -108,7 +108,7 @@ function renderPlatformUpdates() {
   $('#installedVersion').textContent = current.version;
   const dateLabel = current.tag ? lfT('发布日期','Release date') : lfT('构建日期','Build date');
   $('#installedMeta').textContent = [current.date && dateLabel + ' ' + current.date, current.commit && current.commit.slice(0,7)].filter(Boolean).join(' · ');
-  $('#versionChecked').textContent = data.checkedAt ? lfT('上次成功检查','Last successful check') + ' ' + new Date(data.checkedAt).toLocaleString() : '';
+  $('#versionChecked').textContent = data.checkedAt ? lfT('上次成功检查','Last successful check') + ' ' + new Date(data.checkedAt).toLocaleString(lfT('zh-CN','en-US')) : '';
   const install = $('#installVersion');
   install.hidden = !!pendingVersion || !data.canUpgrade || !isPlatformAdmin();
   install.disabled = versionSubmitting || !!versionRequest;

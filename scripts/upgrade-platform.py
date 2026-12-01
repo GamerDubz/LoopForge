@@ -90,7 +90,10 @@ def upgrade(current_commit, target, container):
                 return 10
             ref = 'refs/tags/' + target
             try:
-                subprocess.run([*git, 'fetch', '--no-tags', OFFICIAL_REPO, ref+':'+ref], check=True, timeout=180)
+                # The official tag wins over a stale local tag of the same name
+                # (copied or migrated checkouts), which would otherwise reject
+                # the update on every attempt.
+                subprocess.run([*git, 'fetch', '--no-tags', OFFICIAL_REPO, '+'+ref+':'+ref], check=True, timeout=180)
                 commit = output(*git, 'rev-parse', ref+'^{commit}')
             except (subprocess.CalledProcessError, subprocess.TimeoutExpired):
                 return 13
